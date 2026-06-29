@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>선생님 툴킷 🧰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0F1923;
+    --surface: #1A2635;
+    --card: #1E2E40;
+    --card-hover: #243649;
+    --border: rgba(255,255,255,0.08);
+    --text: #E8E4DC;
+    --text-dim: #7A8FA6;
+    --yellow: #FFD166;
+    --mint: #06D6A0;
+    --coral: #EF476F;
+    --blue: #4ECDC4;
+    --purple: #A78BFA;
+    --orange: #F97316;
+    --chalk: #F0EDE6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0;
+    background: rgba(15,25,35,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { font-size: 24px; }
+  .logo-text { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: -0.3px; }
+  .logo-text span { color: var(--yellow); }
+
+  /* ── Nav pills ── */
+  .nav-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; scrollbar-width: none; }
+  .nav-scroll::-webkit-scrollbar { display: none; }
+  .nav-pill {
+    flex-shrink: 0;
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 13px; font-weight: 500;
+    border: 1px solid var(--border);
+    background: transparent; color: var(--text-dim);
+    cursor: pointer; transition: all .2s;
+    white-space: nowrap;
+  }
+  .nav-pill:hover, .nav-pill.active { background: var(--yellow); color: #0F1923; border-color: var(--yellow); }
+
+  /* ── Main layout ── */
+  main { padding: 32px; max-width: 1400px; margin: 0 auto; }
+  .section-title { font-size: 13px; font-weight: 500; color: var(--text-dim); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 16px; margin-top: 40px; }
+
+  /* ── Tool grid ── */
+  .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+
+  /* ── Tool Card ── */
+  .tool-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    transition: all .25s cubic-bezier(.4,0,.2,1);
+    position: relative; overflow: hidden;
+  }
+  .tool-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--accent, var(--yellow));
+    border-radius: 16px 16px 0 0;
+  }
+  .tool-card:hover { background: var(--card-hover); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+  .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .card-icon { font-size: 28px; width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.06); }
+  .card-title { font-weight: 700; font-size: 16px; }
+  .card-desc { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 18px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: all .18s; font-family: inherit;
+  }
+  .btn-primary { background: var(--yellow); color: #0F1923; }
+  .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-ghost { background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.12); }
+  .btn-danger { background: var(--coral); color: white; }
+  .btn-mint { background: var(--mint); color: #0F1923; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  /* ── Input ── */
+  input, textarea, select {
+    background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px; color: var(--text);
+    font-family: inherit; font-size: 14px; width: 100%;
+    transition: border-color .2s; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--yellow); }
+  input::placeholder, textarea::placeholder { color: var(--text-dim); }
+  label { font-size: 12px; color: var(--text-dim); margin-bottom: 6px; display: block; font-weight: 500; }
+
+  /* ══════════════════════════════════
+     1. 자리뽑기
+  ══════════════════════════════════ */
+  .seat-grid-display {
+    display: grid; gap: 4px; margin: 12px 0;
+    overflow: auto; max-height: 240px;
+  }
+  .seat-cell {
+    padding: 5px; border-radius: 6px;
+    background: rgba(255,255,255,0.06);
+    font-size: 11px; text-align: center;
+    border: 1px solid var(--border);
+    min-height: 36px; display: flex; align-items: center; justify-content: center;
+    transition: all .3s;
+  }
+  .seat-cell.highlight { background: var(--yellow); color: #0F1923; font-weight: 700; transform: scale(1.05); }
+  .seat-cell.empty { opacity: .3; }
+  .seat-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .seat-controls input { width: 70px; }
+
+  /* ══════════════════════════════════
+     2. 룰렛
+  ══════════════════════════════════ */
+  .roulette-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  #rouletteCanvas { border-radius: 50%; cursor: pointer; max-width: 260px; width: 100%; }
+  .roulette-input-row { display: flex; gap: 8px; width: 100%; }
+  .roulette-items { display: flex; flex-wrap: wrap; gap: 6px; max-height: 80px; overflow-y: auto; margin-bottom: 8px; }
+  .roulette-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(255,255,255,0.08); border-radius: 20px;
+    padding: 4px 10px; font-size: 12px;
+  }
+  .roulette-tag button { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 14px; line-height: 1; }
+  .roulette-result { font-size: 20px; font-weight: 700; color: var(--yellow); min-height: 30px; text-align: center; }
+
+  /* ══════════════════════════════════
+     3. 타이머
+  ══════════════════════════════════ */
+  .timer-display {
+    text-align: center;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 64px; font-weight: 700;
+    letter-spacing: -2px;
+    color: var(--yellow);
+    margin: 8px 0;
+    line-height: 1;
+  }
+  .timer-ring { position: relative; width: 180px; height: 180px; margin: 0 auto; }
+  .timer-ring svg { transform: rotate(-90deg); }
+  .timer-ring-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .timer-ring-text { font-family: 'Space Grotesk', monospace; font-size: 36px; font-weight: 700; color: var(--yellow); }
+  .timer-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .timer-presets { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 12px; }
+  .preset-btn { padding: 5px 12px; border-radius: 8px; background: rgba(255,255,255,0.07); border: 1px solid var(--border); color: var(--text); font-size: 12px; cursor: pointer; transition: all .2s; font-family: inherit; }
+  .preset-btn:hover { background: var(--yellow); color: #0F1923; border-color: var(--yellow); }
+  .timer-mode-tabs { display: flex; gap: 4px; background: rgba(255,255,255,0.05); border-radius: 10px; padding: 4px; margin-bottom: 14px; }
+  .timer-tab { flex: 1; padding: 6px; border-radius: 7px; text-align: center; font-size: 12px; cursor: pointer; transition: all .2s; color: var(--text-dim); font-family: inherit; background: none; border: none; }
+  .timer-tab.active { background: var(--yellow); color: #0F1923; font-weight: 600; }
+
+  /* ══════════════════════════════════
+     4. AI 질문 생성기
+  ══════════════════════════════════ */
+  .ai-output {
+    background: rgba(0,0,0,0.2); border-radius: 10px; padding: 14px;
+    font-size: 13px; line-height: 1.7; color: var(--text);
+    min-height: 120px; max-height: 300px; overflow-y: auto;
+    white-space: pre-wrap; margin-top: 12px;
+    border: 1px solid var(--border);
+  }
+  .api-key-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .api-key-row input { flex: 1; }
+  .loading-dots::after { content: ''; animation: dots 1.2s infinite; }
+  @keyframes dots { 0%{content:'.'} 33%{content:'..'} 66%{content:'...'} }
+
+  /* ══════════════════════════════════
+     5. 팀 구성기
+  ══════════════════════════════════ */
+  .team-result { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .team-card-mini {
+    flex: 1; min-width: 120px;
+    background: rgba(255,255,255,0.06); border-radius: 10px;
+    padding: 10px; border: 1px solid var(--border);
+  }
+  .team-card-mini h4 { font-size: 12px; color: var(--yellow); margin-bottom: 6px; }
+  .team-member { font-size: 12px; padding: 3px 0; border-bottom: 1px solid var(--border); }
+  .team-member:last-child { border: none; }
+
+  /* ══════════════════════════════════
+     6. 주사위 & 동전
+  ══════════════════════════════════ */
+  .dice-area { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 12px 0; }
+  .die {
+    width: 72px; height: 72px; border-radius: 14px;
+    background: linear-gradient(135deg, #fff 0%, #e8e0d0 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; box-shadow: 0 4px 16px rgba(0,0,0,.4);
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+    color: #1A2635;
+  }
+  .die.rolling { animation: dieRoll .5s ease; }
+  @keyframes dieRoll { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-20deg) scale(1.1)} 75%{transform:rotate(20deg) scale(1.1)} }
+
+  .coin {
+    width: 80px; height: 80px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; margin: 12px auto;
+    box-shadow: 0 4px 20px rgba(0,0,0,.4);
+    transition: transform .6s;
+  }
+  .coin.heads { background: linear-gradient(135deg, #FFD700, #FFA500); }
+  .coin.tails { background: linear-gradient(135deg, #C0C0C0, #808080); }
+  .coin.flipping { animation: coinFlip .6s; }
+  @keyframes coinFlip { 0%,100%{transform:rotateY(0)} 50%{transform:rotateY(900deg)} }
+
+  /* ══════════════════════════════════
+     7. 소음 측정기
+  ══════════════════════════════════ */
+  .noise-meter {
+    background: rgba(0,0,0,0.2); border-radius: 12px; padding: 16px;
+    text-align: center; margin: 12px 0;
+  }
+  .noise-level { font-size: 48px; font-weight: 700; font-family: 'Space Grotesk', monospace; transition: color .3s; }
+  .noise-bar-bg { background: rgba(255,255,255,.07); border-radius: 8px; height: 12px; margin: 10px 0; overflow: hidden; }
+  .noise-bar { height: 100%; border-radius: 8px; transition: width .1s, background .3s; }
+  .noise-emoji { font-size: 40px; transition: all .3s; }
+  .noise-label { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+  /* ══════════════════════════════════
+     8. 명언 카드
+  ══════════════════════════════════ */
+  .quote-card {
+    background: linear-gradient(135deg, rgba(255,209,102,0.1), rgba(6,214,160,0.1));
+    border: 1px solid rgba(255,209,102,0.2);
+    border-radius: 14px; padding: 20px; text-align: center; margin: 12px 0;
+    min-height: 120px; display: flex; flex-direction: column; justify-content: center;
+    gap: 10px;
+  }
+  .quote-text { font-size: 15px; line-height: 1.7; font-style: italic; }
+  .quote-author { font-size: 12px; color: var(--yellow); font-weight: 600; }
+
+  /* ══════════════════════════════════
+     9. 랜덤 이름 뽑기
+  ══════════════════════════════════ */
+  .name-picker-display {
+    text-align: center; font-size: 36px; font-weight: 900;
+    color: var(--mint); padding: 20px;
+    min-height: 90px; display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+  }
+  .name-picker-display.animate { animation: namePop .15s ease; }
+  @keyframes namePop { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+
+  /* ══════════════════════════════════
+     10. 칠판 낙서 (스케치패드)
+  ══════════════════════════════════ */
+  #sketchCanvas {
+    background: #1a3a2e; border-radius: 10px;
+    cursor: crosshair; touch-action: none; width: 100%; display: block;
+  }
+  .sketch-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .color-dot {
+    width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+    border: 2px solid transparent; transition: all .2s;
+  }
+  .color-dot.active, .color-dot:hover { border-color: white; transform: scale(1.2); }
+  .size-slider { width: 80px; }
+
+  /* ══════════════════════════════════
+     Modal
+  ══════════════════════════════════ */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.7); backdrop-filter: blur(4px);
+    z-index: 999; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--card); border-radius: 20px; padding: 32px;
+    max-width: 480px; width: 90%; border: 1px solid var(--border);
+    animation: modalIn .25s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes modalIn { from{transform:scale(.8) translateY(20px);opacity:0} }
+  .modal-result-name {
+    font-size: 52px; font-weight: 900; color: var(--yellow);
+    text-align: center; margin: 16px 0; letter-spacing: -1px;
+  }
+
+  /* ══════════════════════════════════
+     Misc
+  ══════════════════════════════════ */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-new { background: var(--coral); color: white; }
+  .badge-ai { background: var(--purple); color: white; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 8px 0; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 4px; }
+
+  /* toast */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--mint); color: #0F1923;
+    padding: 12px 20px; border-radius: 12px;
+    font-weight: 600; font-size: 14px;
+    transform: translateY(80px); opacity: 0;
+    transition: all .3s; z-index: 9999;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  @media(max-width: 600px) {
+    main { padding: 16px; }
+    .tool-grid { grid-template-columns: 1fr; }
+    header { padding: 14px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo">
+    <span class="logo-icon">🧰</span>
+    <span class="logo-text">선생님 <span>툴킷</span></span>
+  </div>
+  <nav class="nav-scroll" id="navBar">
+    <button class="nav-pill active" onclick="scrollTo('seat')">🪑 자리뽑기</button>
+    <button class="nav-pill" onclick="scrollTo('roulette')">🎡 룰렛</button>
+    <button class="nav-pill" onclick="scrollTo('timer')">⏱ 타이머</button>
+    <button class="nav-pill" onclick="scrollTo('namepick')">🎯 이름뽑기</button>
+    <button class="nav-pill" onclick="scrollTo('team')">👥 팀구성기</button>
+    <button class="nav-pill" onclick="scrollTo('dice')">🎲 주사위</button>
+    <button class="nav-pill" onclick="scrollTo('noise')">🔊 소음측정</button>
+    <button class="nav-pill" onclick="scrollTo('sketch')">✏️ 칠판</button>
+    <button class="nav-pill" onclick="scrollTo('quote')">💬 명언카드</button>
+    <button class="nav-pill" onclick="scrollTo('ai')">🤖 AI질문</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ══ SECTION 1: 자리뽑기 ══ -->
+<div class="section-title" id="seat">🪑 자리뽑기</div>
+<div class="tool-grid">
+  <div class="tool-card" style="--accent: var(--blue)">
+    <div class="card-header">
+      <div class="card-icon">🪑</div>
+      <div>
+        <div class="card-title">자리 배치 생성기</div>
+        <div class="card-desc">학생 이름을 입력하면 자동으로 자리를 배정해요</div>
+      </div>
+    </div>
+    <div class="seat-controls">
+      <div>
+        <label>열(가로)</label>
+        <input type="number" id="seatCols" value="6" min="1" max="12" style="width:70px">
+      </div>
+      <div>
+        <label>행(세로)</label>
+        <input type="number" id="seatRows" value="5" min="1" max="10" style="width:70px">
+      </div>
+    </div>
+    <label>학생 이름 (엔터로 구분)</label>
+    <textarea id="seatNames" rows="3" placeholder="홍길동&#10;김철수&#10;이영희&#10;..."></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="assignSeats()">🎲 자리 배정하기</button>
+      <button class="btn btn-ghost btn-sm" onclick="shuffleSeats()">🔀 다시 섞기</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearSeats()">🗑 초기화</button>
+    </div>
+    <div id="seatGrid" class="seat-grid-display"></div>
+  </div>
+</div>
+
+<!-- ══ SECTION 2: 룰렛 ══ -->
+<div class="section-title" id="roulette">🎡 룰렛</div>
+<div class="tool-grid">
+  <div class="tool-card" style="--accent: var(--coral)">
+    <div class="card-header">
+      <div class="card-icon">🎡</div>
+      <div>
+        <div class="card-title">룰렛 돌리기</div>
+        <div class="card-desc">항목을 추가하고 캔버스를 클릭하면 돌아가요</div>
+      </div>
+    </div>
+    <div class="roulette-wrap">
+      <div class="roulette-input-row">
+        <input type="text" id="rouletteInput" placeholder="항목 추가..." onkeydown="if(event.key==='Enter')addRouletteItem()">
+        <button class="btn btn-primary btn-sm" onclick="addRouletteItem()">추가</button>
+      </div>
+      <div class="roulette-items" id="rouletteItems"></div>
+      <canvas id="rouletteCanvas" width="260" height="260" onclick="spinRoulette()"></canvas>
+      <div class="roulette-result" id="rouletteResult">⬆ 캔버스를 클릭하여 시작!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 3: 타이머 ══ -->
+<div class="section-title" id="timer">⏱ 타이머</div>
+<div class="tool-grid">
+  <div class="tool-card" style="--accent: var(--mint)">
+    <div class="card-header">
+      <div class="card-icon">⏱</div>
+      <div>
+        <div class="card-title">멀티 타이머</div>
+        <div class="card-desc">카운트다운 + 스톱워치 + 뽀모도로</div>
+      </div>
+    </div>
+    <div class="timer-mode-tabs">
+      <button class="timer-tab active" onclick="setTimerMode('countdown')">⏳ 카운트다운</button>
+      <button class="timer-tab" onclick="setTimerMode('stopwatch')">🏃 스톱워치</button>
+      <button class="timer-tab" onclick="setTimerMode('pomodoro')">🍅 뽀모도로</button>
+    </div>
+    <div id="timerCountdownUI">
+      <div class="timer-presets">
+        <button class="preset-btn" onclick="setTimer(60)">1분</button>
+        <button class="preset-btn" onclick="setTimer(180)">3분</button>
+        <button class="preset-btn" onclick="setTimer(300)">5분</button>
+        <button class="preset-btn" onclick="setTimer(600)">10분</button>
+        <button class="preset-btn" onclick="setTimer(1200)">20분</button>
+        <button class="preset-btn" onclick="setTimer(2700)">45분</button>
+      </div>
+    </div>
+    <!-- SVG Ring Timer -->
+    <div class="timer-ring">
+      <svg width="180" height="180" viewBox="0 0 180 180">
+        <circle cx="90" cy="90" r="80" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="10"/>
+        <circle id="timerRingFg" cx="90" cy="90" r="80" fill="none" stroke="var(--mint)" stroke-width="10"
+          stroke-dasharray="502.65" stroke-dashoffset="0" stroke-linecap="round" style="transition:stroke-dashoffset .5s, stroke .3s"/>
+      </svg>
+      <div class="timer-ring-center">
+        <div class="timer-ring-text" id="timerDisplay">00:00</div>
+      </div>
+    </div>
+    <div id="pomodoroStatus" style="text-align:center;font-size:13px;color:var(--text-dim);margin:6px 0;display:none"></div>
+    <div class="timer-btns">
+      <button class="btn btn-primary" id="timerStartBtn" onclick="toggleTimer()">▶ 시작</button>
+      <button class="btn btn-ghost" onclick="resetTimer()">⟳ 초기화</button>
+      <button class="btn btn-ghost btn-sm" id="lapBtn" onclick="addLap()" style="display:none">🚩 랩</button>
+    </div>
+    <div id="lapList" style="margin-top:8px;font-size:12px;color:var(--text-dim);max-height:80px;overflow:auto"></div>
+  </div>
+</div>
+
+<!-- ══ SECTION 4: 이름뽑기 ══ -->
+<div class="section-title" id="namepick">🎯 랜덤 이름뽑기</div>
+<div class="tool-grid">
+  <div class="tool-card" style="--accent: var(--mint)">
+    <div class="card-header">
+      <div class="card-icon">🎯</div>
+      <div>
+        <div class="card-title">랜덤 이름뽑기</div>
+        <div class="card-desc">학생을 무작위로 선택해요. 뽑은 학생 제외 가능!</div>
+      </div>
+    </div>
+    <label>학생 이름 목록 (줄바꿈 or 쉼표 구분)</label>
+    <textarea id="nameListInput" rows="3" placeholder="홍길동, 김철수, 이영희, 박민준..."></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="pickName()">🎯 뽑기!</button>
+      <button class="btn btn-ghost btn-sm" onclick="resetPicked()">🔄 초기화</button>
+    </div>
+    <div class="name-picker-display" id="nameDisplay">?</div>
+    <div style="font-size:12px;color:var(--text-dim);text-align:center" id="pickedCount"></div>
+    <div id="pickedList" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px"></div>
+  </div>
+</div>
+
+<!-- ══ SECTION 5: 팀 구성기 ══ -->
+<div class="section-title" id="team">👥 팀 구성기</div>
+<div class="tool-grid">
+  <div class="tool-card" style="--accent: var(--purple)">
+    <div class="card-header">
+      <div class="card-icon">👥</div>
+      <div>
+        <div class="card-title">랜덤 팀 구성기</div>
+        <div class="card-desc">학생들을 무작위로 팀에 배정해요</div>
+      </div>
+    </div>
+    <label>학생 이름 (줄바꿈 or 쉼표)</label>
+    <textarea id="teamNamesInput" rows="3" placeholder="학생 이름 입력..."></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;align-items:flex-end;flex-wrap:wrap">
+      <div style="flex:1">
+        <label>팀 수</label>
+        <input type="number" id="teamCount" value="4" min="2" max="20">
+      </div>
+      <button class="btn btn-primary" onclick="generateTeams()">팀 구성!</button>
+      <button class="btn btn-ghost btn-sm" onclick="reshuffleTeams()">🔀 재배정</button>
+    </div>
+    <div class="team-result" id="teamResult"></div>
+  </div>
+</div>
+
+<!-- ══ SECTION 6: 주사위 & 동전 ══ -->
+<div class="section-title" id="dice">🎲 주사위 & 동전</div>
+<div class="tool-grid">
+  <div class="tool-card" style="--accent: var(--orange)">
+    <div class="card-header">
+      <div class="card-icon">🎲</div>
+      <div>
+        <div class="card-title">주사위 굴리기</div>
+        <div class="card-desc">4면 / 6면 / 8면 / 10면 / 12면 / 20면</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn btn-ghost btn-sm" onclick="setDice(1,6)">6면 1개</button>
+      <button class="btn btn-ghost btn-sm" onclick="setDice(2,6)">6면 2개</button>
+      <button class="btn btn-ghost btn-sm" onclick="setDice(1,4)">4면</button>
+      <button class="btn btn-ghost btn-sm" onclick="setDice(1,8)">8면</button>
+      <button class="btn btn-ghost btn-sm" onclick="setDice(1,20)">20면</button>
+    </div>
+    <div class="dice-area" id="diceArea"></div>
+    <div style="text-align:center">
+      <button class="btn btn-primary" onclick="rollDice()" style="margin-top:8px">🎲 굴리기!</button>
+    </div>
+    <div style="text-align:center;margin-top:10px;font-size:13px;color:var(--text-dim)" id="diceTotal"></div>
+  </div>
+  <div class="tool-card" style="--accent: var(--yellow)">
+    <div class="card-header">
+      <div class="card-icon">🪙</div>
+      <div>
+        <div class="card-title">동전 던지기</div>
+        <div class="card-desc">앞면 / 뒷면을 무작위로 결정해요</div>
+      </div>
+    </div>
+    <div class="coin heads" id="coin">🤴</div>
+    <div style="text-align:center">
+      <button class="btn btn-primary" onclick="flipCoin()">🪙 던지기!</button>
+    </div>
+    <div style="text-align:center;margin-top:10px;font-size:18px;font-weight:700;color:var(--yellow)" id="coinResult">앞면</div>
+    <div style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:4px" id="coinStats">앞면 0 / 뒷면 0</div>
+  </div>
+</div>
+
+<!-- ══ SECTION 7: 소음 측정기 ══ -->
+<div class="section-title" id="noise">🔊 학급 소음 측정기</div>
+<div class="tool-grid">
+  <div class="tool-card" style="--accent: var(--coral)">
+    <div class="card-header">
+      <div class="card-icon">🔊</div>
+      <div>
+        <div class="card-title">실시간 소음 측정기</div>
+        <div class="card-desc">마이크로 교실 소음 수준을 실시간 확인</div>
+      </div>
+    </div>
+    <div class="noise-meter">
+      <div class="noise-emoji" id="noiseEmoji">😊</div>
+      <div class="noise-level" id="noiseLevel" style="color:var(--mint)">-- dB</div>
+      <div class="noise-bar-bg">
+        <div class="noise-bar" id="noiseBar" style="width:0%;background:var(--mint)"></div>
+      </div>
+      <div class="noise-label" id="noiseLabel">조용해요</div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button class="btn btn-primary" id="noiseBtn" onclick="toggleNoise()">🎤 측정 시작</button>
+    </div>
+    <div style="margin-top:12px;font-size:12px;color:var(--text-dim)">
+      ※ 마이크 권한이 필요합니다
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 8: 칠판 스케치 ══ -->
+<div class="section-title" id="sketch">✏️ 디지털 칠판</div>
+<div class="tool-grid">
+  <div class="tool-card" style="--accent: var(--mint); grid-column: span 1">
+    <div class="card-header">
+      <div class="card-icon">✏️</div>
+      <div>
+        <div class="card-title">디지털 칠판</div>
+        <div class="card-desc">마우스/터치로 자유롭게 판서해요</div>
+      </div>
+    </div>
+    <div class="sketch-tools">
+      <div class="color-dot active" style="background:#F0EDE6" data-color="#F0EDE6" onclick="setSketchColor(this)"></div>
+      <div class="color-dot" style="background:#FFD166" data-color="#FFD166" onclick="setSketchColor(this)"></div>
+      <div class="color-dot" style="background:#06D6A0" data-color="#06D6A0" onclick="setSketchColor(this)"></div>
+      <div class="color-dot" style="background:#EF476F" data-color="#EF476F" onclick="setSketchColor(this)"></div>
+      <div class="color-dot" style="background:#4ECDC4" data-color="#4ECDC4" onclick="setSketchColor(this)"></div>
+      <div class="color-dot" style="background:#A78BFA" data-color="#A78BFA" onclick="setSketchColor(this)"></div>
+      <div style="display:flex;align-items:center;gap:6px;margin-left:6px">
+        <span style="font-size:12px;color:var(--text-dim)">굵기</span>
+        <input type="range" class="size-slider" id="sketchSize" min="1" max="30" value="4">
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="setEraser()">지우개</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearSketch()">전체 지우기</button>
+    </div>
+    <canvas id="sketchCanvas" height="300"></canvas>
+  </div>
+</div>
+
+<!-- ══ SECTION 9: 명언 카드 ══ -->
+<div class="section-title" id="quote">💬 오늘의 명언</div>
+<div class="tool-grid">
+  <div class="tool-card" style="--accent: var(--yellow)">
+    <div class="card-header">
+      <div class="card-icon">💬</div>
+      <div>
+        <div class="card-title">교육 명언 카드</div>
+        <div class="card-desc">수업 시작/마무리에 활용하는 명언</div>
+      </div>
+    </div>
+    <div class="quote-card" id="quoteCard">
+      <div class="quote-text" id="quoteText">"교육의 목적은 기계를 만드는 것이 아니라 인간을 만드는 것이다."</div>
+      <div class="quote-author" id="quoteAuthor">— 빅토르 위고</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" onclick="newQuote()" style="flex:1">새 명언</button>
+      <button class="btn btn-ghost btn-sm" onclick="copyQuote()">📋 복사</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 10: AI 질문 생성기 ══ -->
+<div class="section-title" id="ai">🤖 AI 질문 생성기 <span class="badge badge-ai">AI</span></div>
+<div class="tool-grid">
+  <div class="tool-card" style="--accent: var(--purple)">
+    <div class="card-header">
+      <div class="card-icon">🤖</div>
+      <div>
+        <div class="card-title">AI 질문 생성기</div>
+        <div class="card-desc">수업 주제를 입력하면 다양한 수준의 질문을 만들어줘요</div>
+      </div>
+    </div>
+    <div class="api-key-row">
+      <input type="password" id="apiKey" placeholder="Anthropic API 키 입력 (sk-ant-...)">
+      <button class="btn btn-ghost btn-sm" onclick="toggleApiKey()">👁</button>
+    </div>
+    <label>수업 주제 또는 단원명</label>
+    <input type="text" id="lessonTopic" placeholder="예: 조선시대 사회 구조, 이차방정식, 세포 분열...">
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <select id="questionType" style="flex:1">
+        <option value="bloom">블룸 단계별 질문 (6단계)</option>
+        <option value="discussion">토론 유발 질문</option>
+        <option value="quiz">형성평가 문제</option>
+        <option value="socratic">소크라테스식 질문</option>
+        <option value="creative">창의적 사고 질문</option>
+      </select>
+      <select id="questionGrade" style="width:100px">
+        <option value="초등">초등</option>
+        <option value="중학교" selected>중학교</option>
+        <option value="고등학교">고등학교</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="generateQuestions()" style="margin-top:10px;width:100%">✨ 질문 생성하기</button>
+    <div class="ai-output" id="aiOutput">API 키를 입력하고 수업 주제를 작성한 뒤 생성 버튼을 눌러주세요.</div>
+    <button class="btn btn-ghost btn-sm" onclick="copyAiOutput()" style="margin-top:8px">📋 결과 복사</button>
+  </div>
+
+  <div class="tool-card" style="--accent: var(--purple)">
+    <div class="card-header">
+      <div class="card-icon">📝</div>
+      <div>
+        <div class="card-title">교과세특 초안 생성기</div>
+        <div class="card-desc">학생 활동을 입력하면 교과세특 문장을 생성해요</div>
+      </div>
+    </div>
+    <label>학생 이름 (선택)</label>
+    <input type="text" id="seupName" placeholder="예: OO 학생">
+    <label style="margin-top:10px">학생 활동/특징 메모</label>
+    <textarea id="seupActivity" rows="3" placeholder="예: 이차방정식 단원에서 판별식 개념을 스스로 탐구하고 친구들에게 설명함. 수학적 글쓰기 능력 우수..."></textarea>
+    <label style="margin-top:10px">과목</label>
+    <input type="text" id="seupSubject" placeholder="예: 수학, 과학, 국어...">
+    <button class="btn btn-mint" onclick="generateSeuptik()" style="margin-top:10px;width:100%">📝 교과세특 생성</button>
+    <div class="ai-output" id="seupOutput">활동 내용을 입력하고 생성 버튼을 눌러주세요.</div>
+    <button class="btn btn-ghost btn-sm" onclick="copySeupOutput()" style="margin-top:8px">📋 결과 복사</button>
+  </div>
+</div>
+
+</main>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Result Modal -->
+<div class="modal-overlay" id="resultModal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <div style="text-align:center;font-size:14px;color:var(--text-dim)" id="modalLabel">🎉 선택된 학생</div>
+    <div class="modal-result-name" id="modalName"></div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:20px">
+      <button class="btn btn-primary" onclick="closeModal()">확인</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function scrollTo(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function parseNames(str) {
+  return str.split(/[\n,，]+/).map(s => s.trim()).filter(Boolean);
+}
+
+// ═══════════════════════════════════
+// 1. 자리뽑기
+// ═══════════════════════════════════
+let seatData = [];
+function assignSeats() {
+  const rows = parseInt(document.getElementById('seatRows').value);
+  const cols = parseInt(document.getElementById('seatCols').value);
+  const names = parseNames(document.getElementById('seatNames').value);
+  seatData = { rows, cols, names: shuffle(names) };
+  renderSeats();
+}
+function shuffleSeats() {
+  if (!seatData.names) return showToast('먼저 자리를 배정하세요!');
+  seatData.names = shuffle(seatData.names);
+  renderSeats(true);
+}
+function clearSeats() {
+  seatData = [];
+  document.getElementById('seatGrid').innerHTML = '';
+}
+function renderSeats(anim) {
+  const { rows, cols, names } = seatData;
+  const grid = document.getElementById('seatGrid');
+  grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  grid.innerHTML = '';
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const idx = r * cols + c;
+      const cell = document.createElement('div');
+      cell.className = 'seat-cell' + (idx < names.length ? '' : ' empty');
+      cell.textContent = idx < names.length ? names[idx] : '';
+      if (anim) cell.style.animation = `namePop .3s ${idx * 0.02}s both`;
+      grid.appendChild(cell);
+    }
+  }
+  showToast('자리 배정 완료! 🎉');
+}
+
+// ═══════════════════════════════════
+// 2. 룰렛
+// ═══════════════════════════════════
+const ROULETTE_COLORS = ['#FFD166','#06D6A0','#EF476F','#4ECDC4','#A78BFA','#F97316','#60A5FA','#FB923C'];
+let rouletteItems = ['모둠1','모둠2','모둠3','모둠4'];
+let rouletteAngle = 0;
+let rouletteSpinning = false;
+
+function addRouletteItem() {
+  const inp = document.getElementById('rouletteInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  rouletteItems.push(val);
+  inp.value = '';
+  renderRouletteItems();
+  drawRoulette(rouletteAngle);
+}
+function removeRouletteItem(i) {
+  rouletteItems.splice(i, 1);
+  renderRouletteItems();
+  drawRoulette(rouletteAngle);
+}
+function renderRouletteItems() {
+  const el = document.getElementById('rouletteItems');
+  el.innerHTML = rouletteItems.map((it, i) =>
+    `<div class="roulette-tag" style="background:${ROULETTE_COLORS[i % ROULETTE_COLORS.length]}22;border:1px solid ${ROULETTE_COLORS[i % ROULETTE_COLORS.length]}44">
+      <span>${it}</span>
+      <button onclick="removeRouletteItem(${i})">×</button>
+    </div>`
+  ).join('');
+}
+function drawRoulette(startAngle) {
+  const canvas = document.getElementById('rouletteCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, cx = W/2, cy = W/2, r = cx - 10;
+  ctx.clearRect(0, 0, W, W);
+  const n = rouletteItems.length;
+  if (n === 0) return;
+  const arc = (Math.PI * 2) / n;
+  for (let i = 0; i < n; i++) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, startAngle + arc * i, startAngle + arc * (i+1));
+    ctx.fillStyle = ROULETTE_COLORS[i % ROULETTE_COLORS.length];
+    ctx.fill();
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(startAngle + arc * i + arc / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#1A2635';
+    ctx.font = `bold ${Math.min(16, 120/n)}px 'Noto Sans KR', sans-serif`;
+    ctx.fillText(rouletteItems[i], r - 12, 5);
+    ctx.restore();
+  }
+  // pointer
+  ctx.beginPath();
+  ctx.moveTo(cx + r - 5, cy);
+  ctx.lineTo(cx + r + 18, cy - 10);
+  ctx.lineTo(cx + r + 18, cy + 10);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  // center circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+  ctx.fillStyle = '#1A2635';
+  ctx.fill();
+}
+
+function spinRoulette() {
+  if (rouletteSpinning || rouletteItems.length < 2) return;
+  rouletteSpinning = true;
+  document.getElementById('rouletteResult').textContent = '🎡 돌아가는 중...';
+  const totalSpins = Math.PI * 2 * (8 + Math.random() * 6);
+  const duration = 4000;
+  const start = performance.now();
+  const startAngle = rouletteAngle;
+  function animate(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - t, 4);
+    rouletteAngle = startAngle + totalSpins * ease;
+    drawRoulette(rouletteAngle);
+    if (t < 1) { requestAnimationFrame(animate); return; }
+    rouletteSpinning = false;
+    // winner = which item is at top (angle 0 = right, pointer is right)
+    const arc = (Math.PI * 2) / rouletteItems.length;
+    const normalized = ((- rouletteAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const winIdx = Math.floor(normalized / arc) % rouletteItems.length;
+    const winner = rouletteItems[winIdx];
+    document.getElementById('rouletteResult').textContent = `🎉 ${winner}`;
+    showModal('🎡 룰렛 결과', winner);
+  }
+  requestAnimationFrame(animate);
+}
+
+// ═══════════════════════════════════
+// 3. 타이머
+// ═══════════════════════════════════
+let timerInterval = null;
+let timerRunning = false;
+let timerSeconds = 0;
+let timerTotal = 0;
+let timerMode = 'countdown'; // countdown | stopwatch | pomodoro
+let pomodoroPhase = 'work'; // work | break
+let pomodoroCount = 0;
+let lapCount = 0;
+let laps = [];
+
+function setTimerMode(mode) {
+  timerMode = mode;
+  document.querySelectorAll('.timer-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  resetTimer();
+  const cdUI = document.getElementById('timerCountdownUI');
+  const lapBtn = document.getElementById('lapBtn');
+  const pomStatus = document.getElementById('pomodoroStatus');
+  cdUI.style.display = mode === 'countdown' ? '' : 'none';
+  lapBtn.style.display = mode === 'stopwatch' ? '' : 'none';
+  pomStatus.style.display = mode === 'pomodoro' ? '' : 'none';
+  if (mode === 'pomodoro') {
+    timerSeconds = 25 * 60; timerTotal = timerSeconds; pomodoroPhase = 'work'; pomodoroCount = 0;
+    pomStatus.textContent = '🍅 집중 1회차 (25분)';
+    updateTimerDisplay();
+  }
+}
+
+function setTimer(sec) {
+  resetTimer();
+  timerSeconds = sec; timerTotal = sec;
+  updateTimerDisplay();
+}
+
+function toggleTimer() {
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('timerStartBtn').textContent = '▶ 계속';
+  } else {
+    timerRunning = true;
+    document.getElementById('timerStartBtn').textContent = '⏸ 일시정지';
+    timerInterval = setInterval(tickTimer, 1000);
+  }
+}
+
+function tickTimer() {
+  if (timerMode === 'stopwatch') {
+    timerSeconds++;
+    updateTimerDisplay();
+  } else {
+    if (timerSeconds <= 0) {
+      if (timerMode === 'pomodoro') nextPomodoro();
+      else { clearInterval(timerInterval); timerRunning = false; document.getElementById('timerStartBtn').textContent = '▶ 시작'; showToast('⏰ 타이머 종료!'); playBeep(); }
+      return;
+    }
+    timerSeconds--;
+    updateTimerDisplay();
+  }
+}
+
+function nextPomodoro() {
+  playBeep();
+  if (pomodoroPhase === 'work') {
+    pomodoroCount++;
+    pomodoroPhase = 'break';
+    timerSeconds = (pomodoroCount % 4 === 0 ? 15 : 5) * 60;
+    timerTotal = timerSeconds;
+    document.getElementById('pomodoroStatus').textContent = pomodoroCount % 4 === 0 ? '☕ 긴 휴식 (15분)' : '☕ 짧은 휴식 (5분)';
+    showToast('☕ 휴식 시간!');
+  } else {
+    pomodoroPhase = 'work';
+    timerSeconds = 25 * 60; timerTotal = timerSeconds;
+    document.getElementById('pomodoroStatus').textContent = `🍅 집중 ${pomodoroCount+1}회차 (25분)`;
+    showToast('🍅 집중 시작!');
+  }
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  document.getElementById('timerStartBtn').textContent = '▶ 시작';
+  if (timerMode === 'pomodoro') { timerSeconds = 25*60; timerTotal=timerSeconds; }
+  else if (timerMode === 'stopwatch') { timerSeconds = 0; timerTotal = 0; }
+  else { timerSeconds = timerTotal; }
+  laps = []; lapCount = 0;
+  document.getElementById('lapList').innerHTML = '';
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(Math.abs(timerSeconds) / 60).toString().padStart(2,'0');
+  const s = (Math.abs(timerSeconds) % 60).toString().padStart(2,'0');
+  document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+  // ring
+  const ring = document.getElementById('timerRingFg');
+  const total = timerMode === 'stopwatch' ? Math.max(timerSeconds, 1) : (timerTotal || 1);
+  const prog = timerMode === 'stopwatch' ? 1 : timerSeconds / total;
+  const circ = 2 * Math.PI * 80;
+  ring.style.strokeDashoffset = circ * (1 - prog);
+  ring.style.stroke = timerSeconds < 10 && timerMode !== 'stopwatch' ? 'var(--coral)' : timerMode === 'pomodoro' && pomodoroPhase === 'break' ? 'var(--blue)' : 'var(--mint)';
+}
+
+function addLap() {
+  lapCount++;
+  const m = Math.floor(timerSeconds / 60).toString().padStart(2,'0');
+  const s = (timerSeconds % 60).toString().padStart(2,'0');
+  const el = document.getElementById('lapList');
+  el.innerHTML = `<div>🚩 랩 ${lapCount}: ${m}:${s}</div>` + el.innerHTML;
+}
+
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.frequency.value = 880;
+    osc.start(); osc.stop(ctx.currentTime + 0.4);
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+  } catch(e){}
+}
+
+// ═══════════════════════════════════
+// 4. 이름뽑기
+// ═══════════════════════════════════
+let remainingNames = [];
+let pickedNames = [];
+
+function pickName() {
+  const input = document.getElementById('nameListInput').value;
+  if (remainingNames.length === 0) {
+    remainingNames = shuffle(parseNames(input));
+    pickedNames = [];
+  }
+  if (remainingNames.length === 0) return showToast('이름을 입력하세요!');
+  
+  let count = 0;
+  const interval = setInterval(() => {
+    const rand = remainingNames[Math.floor(Math.random() * remainingNames.length)];
+    document.getElementById('nameDisplay').textContent = rand;
+    if (++count >= 15) {
+      clearInterval(interval);
+      const picked = remainingNames.pop();
+      document.getElementById('nameDisplay').textContent = picked;
+      document.getElementById('nameDisplay').classList.add('animate');
+      setTimeout(() => document.getElementById('nameDisplay').classList.remove('animate'), 300);
+      pickedNames.push(picked);
+      updatePickedList();
+      showModal('🎯 선택된 학생', picked);
+    }
+  }, 60);
+}
+
+function updatePickedList() {
+  const total = parseNames(document.getElementById('nameListInput').value).length;
+  document.getElementById('pickedCount').textContent = `뽑힌 학생: ${pickedNames.length} / ${total}명`;
+  document.getElementById('pickedList').innerHTML = pickedNames.map(n =>
+    `<span class="roulette-tag" style="background:rgba(6,214,160,0.15)">${n}</span>`
+  ).join('');
+}
+
+function resetPicked() {
+  remainingNames = []; pickedNames = [];
+  document.getElementById('nameDisplay').textContent = '?';
+  document.getElementById('pickedCount').textContent = '';
+  document.getElementById('pickedList').innerHTML = '';
+}
+
+// ═══════════════════════════════════
+// 5. 팀 구성기
+// ═══════════════════════════════════
+let lastTeamNames = [];
+function generateTeams() {
+  lastTeamNames = shuffle(parseNames(document.getElementById('teamNamesInput').value));
+  renderTeams();
+}
+function reshuffleTeams() {
+  lastTeamNames = shuffle(lastTeamNames);
+  renderTeams(true);
+}
+function renderTeams(anim) {
+  const n = parseInt(document.getElementById('teamCount').value);
+  const names = lastTeamNames;
+  if (!names.length) return showToast('이름을 입력하세요!');
+  const teams = Array.from({length: n}, () => []);
+  names.forEach((name, i) => teams[i % n].push(name));
+  const teamColors = ['var(--yellow)','var(--mint)','var(--coral)','var(--blue)','var(--purple)','var(--orange)'];
+  document.getElementById('teamResult').innerHTML = teams.map((t, i) =>
+    `<div class="team-card-mini">
+      <h4 style="color:${teamColors[i % teamColors.length]}">🏷 ${i+1}팀</h4>
+      ${t.map(m => `<div class="team-member">${m}</div>`).join('')}
+    </div>`
+  ).join('');
+  showToast(`${n}개 팀 구성 완료!`);
+}
+
+// ═══════════════════════════════════
+// 6. 주사위 & 동전
+// ═══════════════════════════════════
+const DICE_FACES = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+let diceConfig = { count: 1, sides: 6 };
+
+function setDice(count, sides) { diceConfig = { count, sides }; rollDice(); }
+
+function rollDice() {
+  const { count, sides } = diceConfig;
+  const results = Array.from({length: count}, () => Math.floor(Math.random() * sides) + 1);
+  const area = document.getElementById('diceArea');
+  area.innerHTML = results.map((r, i) => {
+    const face = sides === 6 ? DICE_FACES[r-1] : `<span style="font-size:22px;font-weight:700">${r}</span>`;
+    return `<div class="die rolling" style="animation-delay:${i*0.1}s">${face}</div>`;
+  }).join('');
+  const total = results.reduce((a, b) => a + b, 0);
+  document.getElementById('diceTotal').textContent = count > 1 ? `합계: ${total}` : '';
+}
+
+let coinStats = { heads: 0, tails: 0 };
+function flipCoin() {
+  const coin = document.getElementById('coin');
+  const isHeads = Math.random() < 0.5;
+  coin.className = 'coin flipping ' + (isHeads ? 'heads' : 'tails');
+  setTimeout(() => {
+    coin.textContent = isHeads ? '🤴' : '👑';
+    document.getElementById('coinResult').textContent = isHeads ? '앞면' : '뒷면';
+    if (isHeads) coinStats.heads++; else coinStats.tails++;
+    document.getElementById('coinStats').textContent = `앞면 ${coinStats.heads} / 뒷면 ${coinStats.tails}`;
+  }, 500);
+}
+
+// ═══════════════════════════════════
+// 7. 소음 측정기
+// ═══════════════════════════════════
+let noiseActive = false;
+let noiseStream = null;
+let noiseAnalyser = null;
+let noiseCtx = null;
+let noiseFrame = null;
+
+async function toggleNoise() {
+  if (noiseActive) {
+    noiseActive = false;
+    cancelAnimationFrame(noiseFrame);
+    if (noiseStream) noiseStream.getTracks().forEach(t => t.stop());
+    if (noiseCtx) noiseCtx.close();
+    document.getElementById('noiseBtn').textContent = '🎤 측정 시작';
+    document.getElementById('noiseLevel').textContent = '-- dB';
+    document.getElementById('noiseBar').style.width = '0%';
+    return;
+  }
+  try {
+    noiseStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    noiseCtx = new AudioContext();
+    const source = noiseCtx.createMediaStreamSource(noiseStream);
+    noiseAnalyser = noiseCtx.createAnalyser();
+    noiseAnalyser.fftSize = 256;
+    source.connect(noiseAnalyser);
+    noiseActive = true;
+    document.getElementById('noiseBtn').textContent = '⏹ 측정 중지';
+    measureNoise();
+  } catch(e) { showToast('마이크 접근이 거부되었습니다'); }
+}
+
+function measureNoise() {
+  const data = new Uint8Array(noiseAnalyser.frequencyBinCount);
+  noiseAnalyser.getByteFrequencyData(data);
+  const avg = data.reduce((a,b) => a+b, 0) / data.length;
+  const db = Math.round(avg * 0.6);
+  document.getElementById('noiseLevel').textContent = `${db} dB`;
+  const pct = Math.min(100, avg * 0.6);
+  const bar = document.getElementById('noiseBar');
+  bar.style.width = pct + '%';
+  let color, emoji, label;
+  if (db < 20) { color='var(--mint)'; emoji='😇'; label='매우 조용해요'; }
+  else if (db < 35) { color='var(--mint)'; emoji='😊'; label='조용해요'; }
+  else if (db < 50) { color='var(--yellow)'; emoji='😐'; label='약간 시끄러워요'; }
+  else if (db < 65) { color='var(--orange)'; emoji='😤'; label='시끄러워요!'; }
+  else { color='var(--coral)'; emoji='😱'; label='매우 시끄러워요!! 🚨'; }
+  bar.style.background = color;
+  document.getElementById('noiseLevel').style.color = color;
+  document.getElementById('noiseEmoji').textContent = emoji;
+  document.getElementById('noiseLabel').textContent = label;
+  noiseFrame = requestAnimationFrame(measureNoise);
+}
+
+// ═══════════════════════════════════
+// 8. 칠판 스케치
+// ═══════════════════════════════════
+let sketchColor = '#F0EDE6';
+let sketchSize = 4;
+let sketchDrawing = false;
+let isEraser = false;
+
+function initSketch() {
+  const canvas = document.getElementById('sketchCanvas');
+  canvas.width = canvas.offsetWidth;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#1a3a2e';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const touch = e.touches ? e.touches[0] : e;
+    return { x: (touch.clientX - rect.left) * (canvas.width / rect.width), y: (touch.clientY - rect.top) * (canvas.height / rect.height) };
+  }
+  function start(e) { sketchDrawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); }
+  function draw(e) {
+    if (!sketchDrawing) return;
+    const p = getPos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.strokeStyle = isEraser ? '#1a3a2e' : sketchColor;
+    ctx.lineWidth = isEraser ? sketchSize * 3 : sketchSize;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.stroke(); e.preventDefault();
+  }
+  function end() { sketchDrawing = false; ctx.beginPath(); }
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', end);
+  canvas.addEventListener('touchstart', start, { passive: false });
+  canvas.addEventListener('touchmove', draw, { passive: false });
+  canvas.addEventListener('touchend', end);
+}
+
+function setSketchColor(el) {
+  sketchColor = el.dataset.color;
+  isEraser = false;
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+}
+function setEraser() { isEraser = true; document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active')); }
+function clearSketch() {
+  const canvas = document.getElementById('sketchCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#1a3a2e';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+document.getElementById('sketchSize').oninput = function() { sketchSize = +this.value; };
+
+// ═══════════════════════════════════
+// 9. 명언
+// ═══════════════════════════════════
+const QUOTES = [
+  { text: "교육의 목적은 기계를 만드는 것이 아니라 인간을 만드는 것이다.", author: "빅토르 위고" },
+  { text: "배움에는 끝이 없다. 삶 자체가 학교이며 모든 것이 교사다.", author: "조리스-카를 위스망스" },
+  { text: "지식을 전달하는 것이 교육이 아니라, 지식에 대한 갈증을 불러일으키는 것이 교육이다.", author: "아나톨 프랑스" },
+  { text: "가르치는 것은 두 번 배우는 것이다.", author: "조제프 주베르" },
+  { text: "아이들을 가르치는 것이 아니라 함께 성장하는 것이다.", author: "요한 하인리히 페스탈로치" },
+  { text: "교육이란 빈 양동이를 채우는 것이 아니라 불을 지피는 것이다.", author: "윌리엄 버틀러 예이츠" },
+  { text: "실수를 두려워하지 않는 학생이 가장 많이 배운다.", author: "존 듀이" },
+  { text: "질문하는 것은 한 번 부끄럽지만 질문하지 않는 것은 평생 부끄럽다.", author: "한국 속담" },
+  { text: "교사의 영향력은 끝이 없다. 교사는 영원히 어디서 그것이 멈출지 알 수 없다.", author: "헨리 아담스" },
+  { text: "아이는 당신이 가르치는 것보다 당신이 되어있는 모습에서 더 많이 배운다.", author: "존 W. 워드" },
+  { text: "모든 아이들은 예술가다. 문제는 어떻게 어른이 되어서도 예술가로 남느냐다.", author: "파블로 피카소" },
+  { text: "교육은 세상을 변화시키는 데 사용할 수 있는 가장 강력한 무기다.", author: "넬슨 만델라" },
+];
+
+function newQuote() {
+  const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+  document.getElementById('quoteText').textContent = `"${q.text}"`;
+  document.getElementById('quoteAuthor').textContent = `— ${q.author}`;
+}
+function copyQuote() {
+  const q = `${document.getElementById('quoteText').textContent}\n${document.getElementById('quoteAuthor').textContent}`;
+  navigator.clipboard.writeText(q).then(() => showToast('명언이 복사되었어요! 📋'));
+}
+
+// ═══════════════════════════════════
+// 10. AI 질문 생성기
+// ═══════════════════════════════════
+function toggleApiKey() {
+  const inp = document.getElementById('apiKey');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+async function callClaude(apiKey, prompt, outputId) {
+  const output = document.getElementById(outputId);
+  output.textContent = '';
+  output.className = 'ai-output loading-dots';
+  output.textContent = '생성 중';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await res.json();
+    output.className = 'ai-output';
+    if (data.content && data.content[0]) output.textContent = data.content[0].text;
+    else if (data.error) output.textContent = `오류: ${data.error.message}`;
+  } catch(e) { output.className = 'ai-output'; output.textContent = '오류가 발생했습니다: ' + e.message; }
+}
+
+async function generateQuestions() {
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key) return showToast('API 키를 입력하세요!');
+  const topic = document.getElementById('lessonTopic').value.trim();
+  if (!topic) return showToast('수업 주제를 입력하세요!');
+  const type = document.getElementById('questionType').value;
+  const grade = document.getElementById('questionGrade').value;
+  const typeMap = {
+    bloom: `블룸의 교육목표 분류법 6단계(기억, 이해, 적용, 분석, 평가, 창조)에 따른 수준별 질문 6개`,
+    discussion: `학생들 사이에 활발한 토론을 유발할 수 있는 열린 질문 5개`,
+    quiz: `형성평가용 단답형/서술형 문제 5개 (정답 포함)`,
+    socratic: `소크라테스식 문답법으로 학생의 사고를 깊이 있게 이끄는 연속 질문 5개`,
+    creative: `창의적 사고와 상상력을 자극하는 독창적인 질문 5개`
+  };
+  const prompt = `${grade} ${topic} 수업을 위한 ${typeMap[type]}를 만들어주세요. 질문은 한국어로, 학생 수준에 적합하게 작성해주세요. 번호를 붙여 명확하게 구분해주세요.`;
+  await callClaude(key, prompt, 'aiOutput');
+}
+
+async function generateSeuptik() {
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key) return showToast('AI 탭의 API 키를 먼저 입력하세요!');
+  const name = document.getElementById('seupName').value.trim() || '해당 학생';
+  const activity = document.getElementById('seupActivity').value.trim();
+  const subject = document.getElementById('seupSubject').value.trim() || '해당 과목';
+  if (!activity) return showToast('학생 활동 내용을 입력하세요!');
+  const prompt = `다음 내용을 바탕으로 ${subject} 과목 교과세특(교과학습발달상황 세부능력 및 특기사항) 문장을 작성해주세요.\n\n학생: ${name}\n활동/특징: ${activity}\n\n요구사항:\n- 500자 내외로 작성\n- 구체적 행동과 성장을 중심으로\n- 학생의 역량과 태도를 긍정적으로 서술\n- 교육부 기재 형식에 맞게`;
+  await callClaude(key, prompt, 'seupOutput');
+}
+
+function copyAiOutput() {
+  navigator.clipboard.writeText(document.getElementById('aiOutput').textContent).then(() => showToast('복사됨!'));
+}
+function copySeupOutput() {
+  navigator.clipboard.writeText(document.getElementById('seupOutput').textContent).then(() => showToast('복사됨!'));
+}
+
+// ═══════════════════════════════════
+// Modal
+// ═══════════════════════════════════
+function showModal(label, name) {
+  document.getElementById('modalLabel').textContent = label;
+  document.getElementById('modalName').textContent = name;
+  document.getElementById('resultModal').classList.add('open');
+}
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('resultModal') || !e.target.closest('.modal-box') || e.currentTarget === document.querySelector('.modal-overlay')) {
+    document.getElementById('resultModal').classList.remove('open');
+  }
+}
+
+// ═══════════════════════════════════
+// INIT
+// ═══════════════════════════════════
+window.addEventListener('load', () => {
+  // default roulette items
+  renderRouletteItems();
+  drawRoulette(0);
+  // default dice
+  setDice(1, 6);
+  // timer
+  setTimer(300);
+  // sketch
+  setTimeout(initSketch, 100);
+  // nav active state
+  const pills = document.querySelectorAll('.nav-pill');
+  const sections = ['seat','roulette','timer','namepick','team','dice','noise','sketch','quote','ai'];
+  window.addEventListener('scroll', () => {
+    let cur = 0;
+    sections.forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top < 120) cur = i;
+    });
+    pills.forEach((p, i) => p.classList.toggle('active', i === cur));
+  });
+});
+
+window.addEventListener('resize', () => {
+  const canvas = document.getElementById('sketchCanvas');
+  if (canvas) {
+    const old = document.createElement('canvas');
+    old.width = canvas.width; old.height = canvas.height;
+    old.getContext('2d').drawImage(canvas, 0, 0);
+    canvas.width = canvas.offsetWidth;
+    canvas.getContext('2d').drawImage(old, 0, 0);
+  }
+});
+</script>
+</body>
+</html>
